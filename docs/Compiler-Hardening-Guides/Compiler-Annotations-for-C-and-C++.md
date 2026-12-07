@@ -28,22 +28,22 @@ Table 1: Recommended attributes
 
 | Attribute                                                                                                 | Supported since             | Type                         | Description                                                                                       |
 |:--------------------------------------------------------------------------------------------------------- |:---------------------------:|:----------------------------:|:------------------------------------------------------------------------------------------------- |
-| [`malloc`](#malloc)                                                                                       | GCC 2.95.3<br/>Clang 13.0.0 | Function                     | Mark custom allocation functions that return non-aliased (possibly NULL) pointers.                |
-| [`malloc (`_`deallocator`_`)`](#malloc-dealloc)                                                           | GCC 11.0.0<br/>Clang 21.0.0 | Function                     | Associates _`deallocator`_ as the valid deallocator for the storage allocated by marked function. |
-| [`ownership_returns(`_`allocation-type`_`)`](#ownership_returns)                                          | Clang 20.1.0                | Function                     | Associate pointers returned by custom allocation function with _`allocation-type`_.               |
-| [`ownership_takes(`_`allocation-type`_`,` _`ptr-index`_`)`](#ownership_takes)                             | Clang 20.1.0                | Function                     | Mark function as valid deallocator for _`allocation-type`_.                                       |
-| [`ownership_holds(`_`allocation-type`_`,` _`ptr-index`_`)`](#ownership_holds)                             | Clang 20.1.0                | Function                     | Mark function taking responsibility of deallocation for _`allocation-type`_.                      |
-| [`alloc_size(`_`size-index`_`)`](#alloc_size)<br/>`alloc_size(`_`size-index-1`_`,`_`size-index-2`_`)`     | GCC 2.95.3<br/>Clang 4.0.0  | Function                     | Mark positional arguments holding the allocation size that the returned pointer points to.        |
-| [`access(`_`mode`_`,`_`ref-index`_`)`](#access)<br/>`access(`_`mode`_`,` _`ref-index`_`,` _`size-pos`_`)` | GCC 10.0.0                  | Function                     | Mark access restrictions for positional argument.                                                 |
+| [`malloc`](#malloc)                                                                                       | GCC 3.0.0<br/>Clang 3.0.0   | Function                     | Mark custom allocation functions that return non-aliased (possibly NULL) pointers.                |
+| [`malloc (`_`deallocator`_`)`](#malloc-dealloc)                                                           | GCC 11.1.0                  | Function                     | Associates _`deallocator`_ as the valid deallocator for the storage allocated by marked function. |
+| [`ownership_returns(`_`allocation-type`_`)`](#ownership_returns)                                          | Clang 3.0.0                 | Function                     | Associate pointers returned by custom allocation function with _`allocation-type`_.               |
+| [`ownership_takes(`_`allocation-type`_`,` _`ptr-index`_`)`](#ownership_takes)                             | Clang 3.0.0                 | Function                     | Mark function as valid deallocator for _`allocation-type`_.                                       |
+| [`ownership_holds(`_`allocation-type`_`,` _`ptr-index`_`)`](#ownership_holds)                             | Clang 3.0.0                 | Function                     | Mark function taking responsibility of deallocation for _`allocation-type`_.                      |
+| [`alloc_size(`_`size-index`_`)`](#alloc_size)<br/>`alloc_size(`_`size-index-1`_`,`_`size-index-2`_`)`     | GCC 4.3.0<br/>Clang 4.0.0   | Function                     | Mark positional arguments holding the allocation size that the returned pointer points to.        |
+| [`access(`_`mode`_`,`_`ref-index`_`)`](#access)<br/>`access(`_`mode`_`,` _`ref-index`_`,` _`size-pos`_`)` | GCC 10.1.0                  | Function                     | Mark access restrictions for positional argument.                                                 |
 | [`fd_arg(`_`fd-index`_`)`](#fd_arg)                                                                       | GCC 13.1.0                  | Function                     | Mark open file descriptors in positional arguments.                                               |
 | [`fd_arg_read(`_`fd-index`_`)`](#fd_arg_read)                                                             | GCC 13.1.0                  | Function                     | Mark readable file descriptors in positional arguments.                                           |
 | [`fd_arg_write(`_`fd-index`_`)`](#fd_arg_write)                                                           | GCC 13.1.0                  | Function                     | Mark writable file descriptors in positional arguments.                                           |
-| [`noreturn`](#noreturn)                                                                                   | GCC 2.5.0<br/>Clang 4.0.0   | Function                     | Mark functions that never return.                                                                 |
+| [`noreturn`](#noreturn)                                                                                   | GCC 2.5.0<br/>Clang 3.0.0   | Function                     | Mark functions that never return.                                                                 |
 | [`tainted_args`](#tainted_args)                                                                           | GCC 12.1.0                  | Function or function pointer | Mark functions with arguments that require sanitization.                                          |
-| [`counted_by(`_`variable`_`)`](#counted_by)                                                               | GCC 15.1.0<br/>Clang 18.0.0 | Variable                     | Mark flexible array member or pointer in structure with _`variable`_ holding their element count. |
+| [`counted_by(`_`variable`_`)`](#counted_by)                                                               | GCC 15.1.0<br/>Clang 18.1.0 | Variable                     | Mark flexible array member or pointer in structure with _`variable`_ holding their element count. |
 | [`counted_by_or_null(`_`variable`_`)`](#counted_by_or_null)                                               | Clang 19.1.0                | Variable                     | As above, but pointer is either a null pointer or is pointing to memory of the specified count.   |
-| [`sized_by(`_`variable`_`)`](#sized_by)                                                                   | Clang 20.1.0                | Variable                     | Mark flexible array member or pointer in structure with _`variable`_ holding their size in bytes. |
-| [`sized_by_or_null(`_`variable`_`)`](#sized_by_or_null)                                                   | Clang 20.1.0                | Variable                     | As above, but pointer is either a null pointer or is pointing to memory of the specified size.    |
+| [`sized_by(`_`variable`_`)`](#sized_by)                                                                   | Clang 19.1.0                | Variable                     | Mark flexible array member or pointer in structure with _`variable`_ holding their size in bytes. |
+| [`sized_by_or_null(`_`variable`_`)`](#sized_by_or_null)                                                   | Clang 19.1.0                | Variable                     | As above, but pointer is either a null pointer or is pointing to memory of the specified size.    |
 
 ## Performance considerations
 
@@ -59,12 +59,12 @@ Attributes influence not only diagnostics generated by the compiler but also the
 
 | Attribute                                                                                   | Supported since             | Type     | Description                                                                                       |
 |:--------------------------------------------------------------------------------------------|:---------------------------:|:--------:|:------------------------------------------------------------------------------------------------- |
-| <span id="malloc">`malloc`</span>                                                           | GCC 2.95.3<br/>Clang 13.0.0 | Function | Mark custom allocation functions that return non-aliased (possibly NULL) pointers.                |
-| <span id="malloc-dealloc">`malloc (`_`deallocator`_`)`</span>                               | GCC 11.0.0<br/>Clang 21.0.0 | Function | Associates _`deallocator`_ as the valid deallocator for the storage allocated by marked function. |
-| <span id="malloc (dealloc, ptr-index)">`malloc (`_`deallocator`_`,` _`ptr-index`_`)`</span> | GCC 11.0.0                  | Function | Same as above but also denotes the positional argument where the pointer must be passed.          |
-| <span id="ownership_returns">`ownership_returns(`_`allocation-type`_`)`</span>              | Clang 20.1.0                | Function | Associate pointers returned by custom allocation function with _`allocation-type`_.               |
-| <span id="ownership_takes">`ownership_takes(`_`allocation-type`_`,` _`ptr-index`_`)`</span> | Clang 20.1.0                | Function | Mark function as valid deallocator for _`allocation-type`_.                                       |
-| <span id="ownership_holds">`ownership_holds(`_`allocation-type`_`,` _`ptr-index`_`)`</span> | Clang 20.1.0                | Function | Mark function taking responsibility of deallocation for _`allocation-type`_.                      |
+| <span id="malloc">`malloc`</span>                                                           | GCC 3.0.0<br/>Clang 3.0.0   | Function | Mark custom allocation functions that return non-aliased (possibly NULL) pointers.                |
+| <span id="malloc-dealloc">`malloc (`_`deallocator`_`)`</span>                               | GCC 11.1.0                  | Function | Associates _`deallocator`_ as the valid deallocator for the storage allocated by marked function. |
+| <span id="malloc (dealloc, ptr-index)">`malloc (`_`deallocator`_`,` _`ptr-index`_`)`</span> | GCC 11.1.0                  | Function | Same as above but also denotes the positional argument where the pointer must be passed.          |
+| <span id="ownership_returns">`ownership_returns(`_`allocation-type`_`)`</span>              | Clang 3.0.0                 | Function | Associate pointers returned by custom allocation function with _`allocation-type`_.               |
+| <span id="ownership_takes">`ownership_takes(`_`allocation-type`_`,` _`ptr-index`_`)`</span> | Clang 3.0.0                 | Function | Mark function as valid deallocator for _`allocation-type`_.                                       |
+| <span id="ownership_holds">`ownership_holds(`_`allocation-type`_`,` _`ptr-index`_`)`</span> | Clang 3.0.0                 | Function | Mark function taking responsibility of deallocation for _`allocation-type`_.                      |
 
 The `malloc` attribute in GCC[^gcc-malloc] and Clang[^clang-malloc] indicates that the function behaves like an allocator, meaning it returns a pointer to allocated storage that is disjoint (non-aliased) from the storage for any other object accessible to the caller.
 
@@ -79,7 +79,7 @@ In GCC, the `malloc (`_`deallocator`_`)` and `malloc (`_`deallocator`_`,` _`ptr-
 - **Memory leaks** (`-Wanalyzer-malloc-leak`) if there is an execution path in which the result of an allocation call goes out of scope without being passed to the deallocation function.
 - **Invalid free** (`-Wanalyzer-free-of-non-heap`) if a deallocation function is used on a global or on-stack variable.
 
-Clang supports both forms of the `malloc` attribute but does not yet implement the `-Wmismatched-dealloc` and `-Wmismatched-new-delete` warnings. Instead, Clang provides the `ownership_returns`, `ownership_takes`, and `ownership_holds` attributes[^clang-ownership] that interact with the Clang static analyzer[^clang-checkers].
+Clang supports the `malloc` attribute without arguments. Since Clang 21.1.0, the `malloc (`_`deallocator`_`)` and `malloc (`_`deallocator`_`,` _`ptr-index`_`)` forms are accepted but ignored with a warning; previously they were rejected with an error. Clang also does not yet implement the `-Wmismatched-dealloc` and `-Wmismatched-new-delete` warnings. Instead, Clang provides the `ownership_returns`, `ownership_takes`, and `ownership_holds` attributes[^clang-ownership] that interact with the Clang static analyzer[^clang-checkers].
 
 In Clang, the `ownership_returns(`_`allocation-type`_`)` associates the pointer returned by the marked function with an _`allocation-type`_. Here, _`allocation-type`_ is any string which will subsequently be used to detect mismatched allocations in cases where the pointer is passed to a deallocator marked with another _`allocation-type`_. The _`allocation-type`_ `malloc` has a special meaning and causes the Clang static analyzer to treat the associated pointer as though the allocated storage would have been allocated using the standard `malloc()` function, and can subsequently be safely deallocated with the standard `free()` function.
 
@@ -144,14 +144,14 @@ void my_hold(void *ptr) __attribute__((ownership_holds(my_allocation, 1)));
 [^gcc-mismatched-dealloc]: GCC team, [Using the GNU Compiler Collection (GCC): 3.9 Options to Request or Suppress Warnings: -Wmismatched-dealloc](https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html#index-Wmismatched-dealloc), GCC Manual, 2024-08-01.
 [^gcc-analyzer]: GCC team, [Using the GNU Compiler Collection (GCC): 3.10 Options That Control Static Analysis](https://gcc.gnu.org/onlinedocs/gcc/Static-Analyzer-Options.html), GCC Manual, 2024-08-01.
 [^clang-malloc]: LLVM team, [Attributes in Clang: malloc](https://clang.llvm.org/docs/AttributeReference.html#malloc), Clang Compiler User's Manual, 2025-03-04.
-[^clang-ownership]: LLVM team, [Attributes in Clang: ownership_holds, ownership_returns, ownership_takes](https://releases.llvm.org/18.1.8/tools/clang/docs/AttributeReference.html#ownership-holds-ownership-returns-ownership-takesc), Clang Compiler User's Manual, 2025-03-04.
+[^clang-ownership]: LLVM team, [Attributes in Clang: ownership_holds, ownership_returns, ownership_takes](https://clang.llvm.org/docs/AttributeReference.html#ownership-holds-ownership-returns-ownership-takes-clang-static-analyzer), Clang Compiler User's Manual, 2026-12-06.
 [^clang-checkers]: LLVM team, [Clang Static Analyzer: 1. Available Checkers¶](https://clang.llvm.org/docs/analyzer/checkers.html), Clang Compiler User's Manual, 2025-03-04.
 
 ### Mark positional arguments holding allocation size information
 
 | Attribute                                                                                                                | Supported since            | Type     | Description                                                                                |
 |:-------------------------------------------------------------------------------------------------------------------------|:--------------------------:|:--------:|:-------------------------------------------------------------------------------------------|
-| <span id="alloc_size">`alloc_size(`_`size-index`_`)`</span><br/>`alloc_size(`_`size-index-1`_`,`_`size-index-2`_`)`      | GCC 2.95.3<br/>Clang 4.0.0 | Function | Mark positional arguments holding the allocation size that the returned pointer points to. |
+| <span id="alloc_size">`alloc_size(`_`size-index`_`)`</span><br/>`alloc_size(`_`size-index-1`_`,`_`size-index-2`_`)`      | GCC 4.3.0<br/>Clang 4.0.0  | Function | Mark positional arguments holding the allocation size that the returned pointer points to. |
 
 The `alloc_size` attribute in GCC[^gcc-alloc_size] and Clang[^clang-alloc_size] indicates that the function's return value points to a memory allocation and the specified positional arguments hold the size of that allocation. The compiler uses this information to improve the results of `__builtin_object_size` and `__builtin_dynamic_object_size`[^gcc-object-size]. This can improve the accuracy of source fortification for unsafe libc usage and buffer overflows, as these builtins are used by [`__FORTIFY_SOURCE`](Compiler-Options-Hardening-Guide-for-C-and-C++.html#-D_FORTIFY_SOURCE=3) to determine correct object bounds.
 
@@ -213,7 +213,7 @@ assert(__builtin_object_size(s, 0) == 100);
 
 | Attribute                                                                                                               | Supported since | Type     | Description                                       |
 |:------------------------------------------------------------------------------------------------------------------------|:---------------:|:--------:|:------------------------------------------------- |
-| <span id="access">`access(`_`mode`_`,`_`ref-index`_`)`</span><br/>`access(`_`mode`_`,`_`ref-index`_`,`_`size-index`_`)` | GCC 11.0.0      | Function | Mark access restrictions for positional argument. |
+| <span id="access">`access(`_`mode`_`,`_`ref-index`_`)`</span><br/>`access(`_`mode`_`,`_`ref-index`_`,`_`size-index`_`)` | GCC 10.1.0      | Function | Mark access restrictions for positional argument. |
 
 The `access` attribute in GCC[^gcc-access] specifies how the function uses the specified argument. GCC uses this to detect nonconforming accesses and write-only accesses to objects that are never read. Diagnostics of such non-conforming accesses are reported through compiler warnings. Examples include `-Wstringop-overread`, `-Wstringop-overflow`, `-Wuninitialized`, `-Wmaybe-uninitialized`, and `-Wunused`.
 
@@ -290,9 +290,9 @@ void to_uppercase(char *buffer, size_t size) __attribute__((access(read_write, 1
 
 | Attribute                                                     | Supported since | Type     | Description                                                                   |
 |:--------------------------------------------------------------|:---------------:|:--------:|:----------------------------------------------------------------------------- |
-| <span id="fd_arg">`fd_arg(`_`fd-index`_`)`</span>             | GCC 13.0.0      | Function | Mark positional argument holding a valid and open file descriptor.            |
-| <span id="fd_arg_read">`fd_arg_read(`_`fd-index`_`)`</span>   | GCC 13.0.0      | Function | Mark positional argument holding a valid, open, and readable file descriptor. |
-| <span id="fd_arg_write">`fd_arg_write(`_`fd-index`_`)`</span> | GCC 13.0.0      | Function | Mark positional argument holding a valid, open, and writable file descriptor. |
+| <span id="fd_arg">`fd_arg(`_`fd-index`_`)`</span>             | GCC 13.1.0      | Function | Mark positional argument holding a valid and open file descriptor.            |
+| <span id="fd_arg_read">`fd_arg_read(`_`fd-index`_`)`</span>   | GCC 13.1.0      | Function | Mark positional argument holding a valid, open, and readable file descriptor. |
+| <span id="fd_arg_write">`fd_arg_write(`_`fd-index`_`)`</span> | GCC 13.1.0      | Function | Mark positional argument holding a valid, open, and writable file descriptor. |
 
 The `fd_arg`, `fd_arg_read`, and `fd_arg_write` attributes in GCC[^gcc-fd_arg] indicate that the annotated function expects an open file descriptor as an argument. GCC’s static analyzer (`-fanalyzer`[^gcc-analyzer]) can use this information to catch:
 
@@ -344,7 +344,7 @@ void read_from_file (int fd, void *dst, size_t size) __attribute__ ((fd_arg_read
 
 | Attribute                             | Supported since           | Type     | Description                       |
 |:--------------------------------------|:-------------------------:|:--------:|:--------------------------------- |
-| <span id="noreturn">`noreturn`</span> | GCC 2.5.0<br/>Clang 4.0.0 | Function | Mark functions that never return. |
+| <span id="noreturn">`noreturn`</span> | GCC 2.5.0<br/>Clang 3.0.0 | Function | Mark functions that never return. |
 
 The `noreturn` attribute indicates that the annotated function never returns to its caller. Examples include functions that terminate the application (e.g., `abort()` and `exit()`), throw exceptions, or loop indefinitely. Such functions and methods must be declared void.
 
@@ -441,7 +441,7 @@ void do_with_untrusted_input(int untrusted_input) __attribute__ ((tainted_args))
 
 The `counted_by` attribute associates a C99 flexible array member or pointer field in a structure with another field that specifies the number of elements it contains[^gcc-counted-by].
 It improves compiler diagnostics and runtime checks (e.g., the `-fsanitize=bounds` array bound sanitizer and `__builtin_dynamic_object_size`).
-The associated `variable` must be of integer type and must be declared before the annotated field. Negative values of `variable` are treated as zero.  Note that GCC does not yet have support for this attribute on pointers in structs.
+The associated `variable` must be of integer type and must be declared before the annotated field. Negative values of `variable` are treated as zero.  Note that GCC supports this attribute on pointers in structs only since GCC 16.1.0[^gcc-16].
 
 The `counted_by` annotation cannot apply to pointers to incomplete types or types without size such as `void *`. However, `counted_by` is allowed for pointers to incomplete (non-void) struct/union types if they can be completed before first use.
 For incomplete types and `void *` Clang provides a `sized_by` annotation[^clang-counted-by] which can be used to associate the field to a `variable` holding their size in bytes.
@@ -496,6 +496,7 @@ struct Buffer {
 [^gcc-counted-by]: GCC team, [Using the GNU Compiler Collection (GCC): 6.4.2.1 Common Variable Attributes: counted_by](https://gcc.gnu.org/onlinedocs/gcc/Common-Variable-Attributes.html#index-counted_005fby-variable-attribute), GCC Manual, 2025-08-08.
 [^clang-counted-by]: LLVM team, [Attributes in Clang: counted_by](https://clang.llvm.org/docs/AttributeReference.html#counted-by-counted-by-or-null-sized-by-sized-by-or-null), Clang Compiler User's Manual, 2025-09-17.
 [^clang-19.1.0]: LLVM team, [Clang 19.1.0 Release Notes](https://releases.llvm.org/19.1.0/tools/clang/docs/ReleaseNotes.html#new-compiler-flags), Clang Compiler User's Manual, 2025-09-17.
+[^gcc-16]: GCC team, [GCC 16 Release Series Changes, New Features, and Fixes](https://gcc.gnu.org/gcc-16/changes.html), GCC, 2026-11-26.
 
 ## License
 
