@@ -196,7 +196,7 @@ pandoc -f "$input_format" \
 rm -f pandoc-epub.css epub-cover-tmp.pdf epub-cover-tmp.jpg
 
 echo
-echo "Commit with \"git add -A -- '[a-z0-9]*.html' images/ images-originals/ Finding.pdf Finding.epub\""
+echo "Commit with \"git add -A -- ':(glob)[a-z0-9]*.html' images/ images-originals/ Finding.pdf Finding.epub\""
 echo 'or a new file can end up linked from the document but'
 echo 'never actually committed. The quotes let git (not the shell)'
 echo 'match the pattern, so it also stages deleted pages. The'

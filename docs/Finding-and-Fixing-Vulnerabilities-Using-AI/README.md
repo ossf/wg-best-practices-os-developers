@@ -2,6 +2,16 @@
 
 If you're looking for the *course*, please look instead at [Finding and Fixing Vulnerabilities Using AI (LFD126)](https://training.linuxfoundation.org/training/finding-and-fixing-vulnerabilities-using-ai-lfd126/).
 
+## Normal basic update
+
+To pull in the latest Google Doc and regenerate everything, run `./update-finding` in this directory. It checks that the tools it needs are installed, downloads the Google Doc as markdown and as the "Web Page (.html, zipped)" zip (the full-quality images), replaces `Finding.md` and `Finding.zip`, runs `cleanup-markdown` and `gen-html`, deletes the zip, and stages `Finding.md` plus the generated files. If you're on `main`, it first creates a branch named `update-finding-YYYY-MM-DD-HH` so the update lands on its own branch. Review what it staged, then commit.
+
+It stops (without changing anything) if a tool is missing or a download doesn't look right. Because it overwrites `Finding.md`, it also stops if `Finding.md` has uncommitted changes that might be manual edits; there's no way to tell an old import from edits just by looking, so if the changes are safe to overwrite (e.g., a leftover import), run `git restore Finding.md` or delete `Finding.md` and re-run, which signals that re-downloading is fine. Uncommitted changes to other files *in this directory* also stop it, since those would get mixed into the update; it ignores changes elsewhere in the repo, since it only touches files in this directory.
+
+It needs `git`, `curl`, `unzip`, `awk`, `base64`, `python3` with Pillow, `pandoc`, `weasyprint`, and `pdftoppm` (in `poppler-utils`). Without `weasyprint` or `pdftoppm` it can still run if you set `UPDATE_FINDING_ALLOW_NO_PDF=1`, but `Finding.pdf` and the EPUB cover image will be missing or stale, so avoid that for real updates.
+
+The rest of this README explains the steps in more detail, for when you need to do them by hand or something goes wrong.
+
 ## How to update the content
 
 Update [Finding.md](./Finding.md).
@@ -162,10 +172,13 @@ files in this directory (generated pages are named from heading IDs,
 which start that way; the template is named `TEMPLATE.htm`, and
 `,`-prefixed scratch files are left alone), so new chunk files show up
 as untracked, not modified. Commit with
-`git add -A -- '[a-z0-9]*.html' images/ images-originals/ Finding.pdf Finding.epub`
+`git add -A -- ':(glob)[a-z0-9]*.html' images/ images-originals/ Finding.pdf Finding.epub`
 (not `-u` or `git commit -a`), or a new file can end
 up linked from the TOC but never actually committed, producing a
-broken link on the live site. Scoping the pathspec this way also
+broken link on the live site. The `:(glob)` prefix keeps `*` from
+matching across `/`, so the pattern only matches pages at the top of
+this directory; without it, git would also match e.g.
+`gdocs-tools/whatever.html`. Scoping the pathspec this way also
 keeps that commit from sweeping up unrelated untracked files that
 happen to be sitting in this same directory.
 
