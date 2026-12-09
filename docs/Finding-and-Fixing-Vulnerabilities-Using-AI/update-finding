@@ -1,0 +1,163 @@
+#!/bin/bash
+# update-finding: do the normal basic update of this guide, end to end:
+#
+#   1. Check that the tools we need are installed.
+#   2. Download the current Google Doc as markdown and as the
+#      "Web Page (.html, zipped)" zip (which carries the full-quality
+#      images), replacing Finding.md and Finding.zip here.
+#   3. Run ./cleanup-markdown, which cleans Finding.md and rebuilds
+#      images/ and images-originals/ from Finding.zip.
+#   4. Delete Finding.zip (it must never be committed).
+#   5. Run ./gen-html to regenerate the HTML pages, Finding.pdf, and
+#      Finding.epub.
+#   6. Stage Finding.md and the generated files (but nothing else,
+#      and nothing outside this directory), on
+#      a new update-finding-YYYY-MM-DD-HH branch if we started on main,
+#      then print a suggested commit message. David reviews and commits.
+#
+# Downloads go to a ",-prefixed scratch directory and are validated
+# before they replace anything, and the update branch is only created
+# once both downloads check out, so a bad download can't clobber
+# anything or leave a stray branch behind.
+#
+# The Google Doc export does not include comments, and the markdown
+# export shows only the current (accepted) text, not suggested
+# changes. See README.md for the details of each step.
+#
+# Environment:
+#   UPDATE_FINDING_ALLOW_NO_PDF=1  Downgrade the weasyprint/pdftoppm
+#     checks to warnings, so the script runs without them (Finding.pdf
+#     and the EPUB cover image will then be missing or stale; avoid
+#     this for real updates).
+
+# SPDX-FileCopyrightText: OpenSSF project contributors
+# SPDX-License-Identifier: MIT
+
+set -euo pipefail
+cd "$(dirname "$0")"
+
+die() { echo "update-finding: $*" >&2; exit 1; }
+warn() { echo "update-finding: warning: $*" >&2; }
+
+# The public Google Doc this guide comes from (see README.md).
+doc_id=1fji3SlBDDpdGfh46Hs3r7kCv30RYzgSXrLu8eVDoLrM
+doc_url="https://docs.google.com/document/d/$doc_id"
+
+# (0) Check we have what we need.
+for t in git curl unzip awk base64 python3 pandoc; do
+  command -v "$t" >/dev/null 2>&1 || die "$t is not installed; install it and try again"
+done
+python3 -c 'import PIL' 2>/dev/null \
+  || die 'Pillow is not installed; on Debian or Ubuntu, install it with "sudo apt install python3-pil"'
+if [ "${UPDATE_FINDING_ALLOW_NO_PDF:-}" = 1 ]; then
+  command -v weasyprint >/dev/null 2>&1 || warn 'weasyprint not found, so Finding.pdf will not be regenerated (pipx install weasyprint)'
+  command -v pdftoppm   >/dev/null 2>&1 || warn 'pdftoppm not found, so Finding.epub will have no cover image (apt install poppler-utils)'
+else
+  command -v weasyprint >/dev/null 2>&1 || die 'weasyprint is not installed, so Finding.pdf could not be regenerated; install it with "pipx install weasyprint" (or set UPDATE_FINDING_ALLOW_NO_PDF=1 to skip)'
+  command -v pdftoppm   >/dev/null 2>&1 || die 'pdftoppm is not installed, so Finding.epub would have no cover image; on Debian or Ubuntu, install it with "sudo apt install poppler-utils"'
+fi
+[ -x ./cleanup-markdown ] || die './cleanup-markdown is missing or not executable'
+[ -x ./gen-html ]         || die './gen-html is missing or not executable'
+
+# Refuse to run over uncommitted work: this overwrites Finding.md.
+git rev-parse --git-dir >/dev/null 2>&1 || die 'not inside a git repository'
+
+# Changes to other tracked files *in this directory* would get mixed
+# into this update. Changes elsewhere in the repo don't matter: this
+# script only touches files in this directory.
+other_changed=$(git status --porcelain --untracked-files=no -- . | grep -v 'Finding\.md$' || true)
+if [ -n "$other_changed" ]; then
+  die "you have uncommitted changes to files in this directory besides Finding.md; commit or stash them first:"$'\n'"$other_changed"
+fi
+
+# Finding.md itself: this update overwrites it, so don't run over
+# changes that might be manual edits, which would be lost. There's no
+# way to tell an old import from edits just by looking, so the user
+# signals intent: deleting Finding.md (or restoring it to the
+# committed version) means "go ahead and re-download", anything else
+# halts.
+if [ ! -e Finding.md ]; then
+  echo 'update-finding: Finding.md is missing, so treating that as a signal to re-download it' >&2
+elif ! git ls-files --error-unmatch -- Finding.md >/dev/null 2>&1; then
+  die 'Finding.md is not tracked by git; commit it, or delete it if it is scratch, then re-run'
+elif ! git diff --quiet HEAD -- Finding.md; then
+  die 'Finding.md has uncommitted changes, which this update would overwrite. If they are manual edits, commit or stash them. If they are safe to overwrite (e.g., a leftover import), run "git restore Finding.md" (or delete Finding.md) and re-run'
+fi
+
+# (1) Download both formats into a scratch directory first, and check
+# them, so a bad download can't clobber Finding.md or the images.
+# The export URLs: format=md gives the markdown (the Google Doc's
+# "Save as markdown"); format=zip gives the "Web Page (.html, zipped)"
+# download, i.e., the HTML plus images/ (format=html alone returns one
+# HTML file with the images base64-embedded, which is not what
+# cleanup-markdown wants).
+work=",update-tmp.$$"
+trap 'rm -rf "$work"' EXIT
+mkdir "$work"
+
+echo "update-finding: downloading the markdown export..."
+curl -fsSL --retry 3 --retry-delay 2 "$doc_url/export?format=md" -o "$work/Finding.md"
+# A real export starts with the document's H1 title; an error page or
+# an empty file would not.
+head -n1 "$work/Finding.md" | grep -q '^# ' \
+  || die "the markdown export does not look like a document (first line: $(head -n1 "$work/Finding.md"))"
+
+echo "update-finding: downloading the web page zip (full-quality images)..."
+curl -fsSL --retry 3 --retry-delay 2 "$doc_url/export?format=zip" -o "$work/Finding.zip"
+unzip -tq "$work/Finding.zip" >/dev/null \
+  || die 'the zip download is not a valid zip'
+unzip -Z1 "$work/Finding.zip" | grep -q '\.html$' \
+  || die 'the zip has no HTML file'
+unzip -Z1 "$work/Finding.zip" | grep -q '^images/' \
+  || die 'the zip has no images/ directory'
+
+# (2) Both downloads validated, so it's safe to branch off main (if
+# we're on main) and move the new files into place. Branching only
+# now means a bad download doesn't leave an empty branch behind.
+# If the default branch is ever renamed from "main", fix the test
+# below.
+current_branch=$(git branch --show-current)
+if [ -z "$current_branch" ]; then
+  die 'you are on a detached HEAD; check out a branch first'
+fi
+if [ "$current_branch" = main ]; then
+  new_branch="update-finding-$(date +%F-%H)"
+  if git show-ref --verify --quiet "refs/heads/$new_branch"; then
+    die "branch $new_branch already exists; delete it or run again in a later hour"
+  fi
+  git switch -c "$new_branch"
+  current_branch=$new_branch
+  echo "update-finding: created and switched to branch $current_branch"
+fi
+
+mv "$work/Finding.md" Finding.md
+mv "$work/Finding.zip" Finding.zip
+
+# (3) Clean up the export and rebuild images/ and images-originals/
+# from Finding.zip (cleanup-markdown needs the zip, so this runs
+# before we delete it).
+echo "update-finding: running ./cleanup-markdown..."
+./cleanup-markdown || die './cleanup-markdown failed; Finding.md and the images may be inconsistent; see its messages above'
+
+# (4) Delete the zip: it must never be committed.
+rm -f Finding.zip
+
+# (5) Regenerate the HTML pages, Finding.pdf, and Finding.epub.
+echo "update-finding: running ./gen-html..."
+./gen-html || die './gen-html failed; see its messages above'
+
+# (6) Stage exactly the files this update can change, per README.md.
+# All paths are relative to this directory, so nothing outside it can
+# be staged. The quotes let git (not the shell) match the pattern, so
+# -A stages added and deleted pages too, not just modified ones.
+# The :(glob) magic keeps "*" from matching across "/", so the pattern
+# only matches pages at the top of this directory, not e.g.
+# gdocs-tools/whatever.html.
+git add -A -- ./Finding.md ':(glob)[a-z0-9]*.html' ./images/ ./images-originals/ ./Finding.pdf ./Finding.epub
+
+echo
+echo "update-finding: done. Staged for review on branch $current_branch:"
+git status --short -- .
+echo
+echo "Review the changes, then commit, e.g.:"
+echo '  git commit -m "Update Finding.md from the Google Doc and regenerate"'
