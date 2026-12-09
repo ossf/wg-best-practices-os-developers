@@ -387,7 +387,7 @@ ENDQUIZ
 
 ## Cyber Reasoning System (CRS) history
 
-Any AI system that can work with code can be used to try to find and fix vulnerabilities. Some, however, are more autonomous than others. A cyber reasoning system (CRS) is “a software system that can both detect and repair software vulnerabilities autonomously in a given system under test (SUT)” \[[Wolff2026](https://cacm.acm.org/research/large-language-models-in-software-security-analysis/)\]. Here we’ll briefly go through the history of crafting CRSs, because that history influences today.
+Any AI system that can work with code can be used to try to find and fix vulnerabilities. Some, however, are more autonomous than others. A cyber reasoning system (CRS) is “a software system that can both detect and repair software vulnerabilities autonomously in a given system under test (SUT)” \[[Wolff2026](https://cacm.acm.org/research/large-language-models-in-software-security-analysis/)\]. OpenSSF’s OSS-CRS project more recently defines a CRS as “an agentic system that combines artificial intelligence (AI) reasoning with traditional security techniques to autonomously find and fix defects in software” \[[OSS-CRS2026](https://oss-crs.openssf.org/)\]. Here we’ll briefly go through the history of crafting CRSs, because that history influences today.
 
 In 1960, “Lick” Licklider asserted that humans and machines would work together, where “computing machines will do the routinizable work” \[[Licklider1960](https://groups.csail.mit.edu/medg/people/psz/Licklider.html)\]. Today’s AI can be used this way; his prediction was simply early.
 
@@ -1365,6 +1365,13 @@ More generally: *separate preferences from invariants*. Preferences requiring ju
 
 Ensure that the agent cannot modify or bypass these controls. As one article puts it, “the policy should live above the thing it governs.” Additionally, audit your workflow for indirect bypasses: for instance, one team found that two AI agents with repository permissions could simply approve each other's pull requests, silently undermining the human approval gate \[[TesseractedLabs2026](https://tesseracted-labs-blog.vercel.app/enforcing-coding-agent-guardrails-in-the-runtime-instead-of-the-prompt)\].
 
+Counteract agent bypasses by ensuring the approval gate evaluates the exact change it’s about to accept, not an earlier or different version, and that it uses evidence the agent can’t supply or at least can’t alter. For example, a hook or CI/CD check that allows a push or merge request because the agent *claims* the tests passed does *not* protect you. Instead, the hook or check should run the tests itself on the exact commit being proposed. In particular, prevent an agent from (1) pushing new commits after a human approves the change or (2) weakening the tests or CI workflow so the required checks pass trivially:
+
+* On GitHub, consider enabling [“Dismiss stale pull request approvals when new commits are pushed”, “Require approval of the most recent reviewable push”, and “Require review from Code Owners”](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule). Consider using a [CODEOWNERS file](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners) to require human review of changes to tests, workflow files, and the CODEOWNERS file itself.
+* GitLab Premium and Ultimate have [similar approval settings](https://docs.gitlab.com/user/project/merge_requests/approvals/settings/), e.g., “Remove all approvals when commits are added to the source branch”, and [Code Owners](https://docs.gitlab.com/user/project/codeowners/).
+
+These rules decide who may approve based on who pushed or committed. Consider giving the agent its own account, and don’t let that agent account push directly to protected branches (like “main” or  “production”). A passing check is evidence about one specific revision, and should not give permission for whatever comes next.
+
 In addition, always have a “kill switch”, that is, a way to immediately halt the AI system. It needs to be *simple* and *foolproof*. For example, if you run agents within a virtual machine, you could implement the kill switch by “powering off” the virtual machine.
 
 ![A woman presses a large red "Emergency Stop" button, acting as a kill switch for a distressed robot who's losing his balance within a cluttered ceramic shop.](images/woman-presses-large-red-emergency-stop.jpg){width=422 height=230}
@@ -2101,7 +2108,7 @@ At the least, modify the test suite to [add the regression test you created earl
 AI can often help implement all of these. The general principle is that if something is important, enforce it with deterministic mechanisms *instead* of relying on an AI to notice it every time.
 
 QUIZ\
-Q1. You’ve applied a proposed fix, and the validated proof of concept (PoC) no longer succeeds against the fixed code. What should you do next?
+Q1. You’ve applied a proposed fix, and the validated proof of concept (PoC) no longer succeeds against the fixed code. Which of these should you do next?
 
 A) Close the finding, since the PoC no longer succeeding shows the vulnerability is fixed.\
 B) Rerun the AI that found the vulnerability, and treat a clean result as proof the fix is complete.\
@@ -2114,7 +2121,7 @@ Feedback:
 
 A) Incorrect. A PoC that no longer succeeds is a good sign, but it isn’t enough. A fix that blocks only the exact PoC input isn’t a full fix.\
 B) Incorrect. AI analysis is non-deterministic, so a clean rerun doesn’t prove the fix is complete. Instead, have an agent actively probe the patch as an attacker.\
-C) Correct. Have a separate agent try variations of the PoC, and have an agent probe the patch as an attacker. Then have humans review the fix.\
+C) Correct. A fix might defeat only the exact PoC input, so have a separate agent try variations of the PoC. That’s not the last step: humans still need to review the fix.\
 D) Incorrect. The material recommends the opposite: keep it as a regression test, so the problem can’t silently return.\
 ENDQUIZ
 
@@ -2235,7 +2242,9 @@ When you release a fix, tell your users, so they know to update. Publish a secur
 
 Writing the advisories can become a bottleneck when many fixes arrive quickly. Consider using AI to draft release notes, advisories, and CVE descriptions from the fixes, with human review and repair before publication. The Chrome team is “working on automating the generation of release notes and CVE descriptions from security bug fixes to eliminate manual bottlenecks and shorten the window between vulnerability discovery and public disclosure” \[[Chrome2026](https://blog.google/security/chrome-stronger-with-every-update/)\].
 
-People, projects, and organizations should ensure that they can rapidly *accept* updates, too. Establish processes to automatically test updates, and then propose or implement them. Organizations that try to do this solely with manual processes will often be unable to keep up. Humans still need to be in control, but the humans need to be supported by automated processes that help them become aware of problems and provide analyses so they can make good decisions.
+People, projects, and organizations should ensure that they can rapidly *accept* security updates, too. Establish processes to automatically test updates, and then propose or implement them. Organizations that try to do this solely with manual processes will often be unable to keep up. Humans still need to be in control, but humans need to be supported by automated processes that help them become aware of problems and provide analyses so they can make good decisions.
+
+Rapidly accepting security updates doesn’t normally conflict with dependency *cooldowns*. Cooldowns involve waiting a few days before adopting a new release, so others have time to detect a malicious one. Cooldowns usually apply to non-security updates; e.g., by default neither [Dependabot’s cooldown](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference#cooldown-) nor [Renovate’s minimumReleaseAge](https://docs.renovatebot.com/configuration-options/#minimumreleaseage) (see its [vulnerabilityAlerts defaults](https://docs.renovatebot.com/configuration-options/#vulnerabilityalerts)) delays security updates.
 
 QUIZ\
 Q1. This material argues that, in an era of AI-accelerated vulnerability discovery, organizations that rely exclusively on manual testing and applying updates will:
@@ -2770,7 +2779,7 @@ Let’s get started.
 
 # Acknowledgements
 
-We wish to thank all contributors and reviewers, including Georg Kunz, Jeff Diecks, Laura Guazzelli, Ryan Jennings, and Santosh Kumar Puppala.
+We wish to thank all contributors and reviewers, including Andrii Akhtanin, Georg Kunz, Jeff Diecks, Laura Guazzelli, Ryan Jennings, and Santosh Kumar Puppala.
 
 # Bibliography
 
@@ -2863,6 +2872,7 @@ We wish to thank all contributors and reviewers, including Georg Kunz, Jeff Diec
 * \[OpenSSF2025-AIInstructions\] OpenSSF Best Practices and AI/ML Working Groups (led by Avishay Balter), 2025-08-01, “Security-Focused Guide for AI Code Assistant Instructions”, [https\://best.openssf.org/Security-Focused-Guide-for-AI-Code-Assistant-Instructions.html](https://best.openssf.org/Security-Focused-Guide-for-AI-Code-Assistant-Instructions.html)
 * \[OpenSSF2026-06\] Open Source Security Foundation (OpenSSF) Best Practices Working Group, 2026-06-30, Compiler Options Hardening Guide for C and C++, [https\://best.openssf.org/Compiler-Hardening-Guides/Compiler-Options-Hardening-Guide-for-C-and-C++.html](https://best.openssf.org/Compiler-Hardening-Guides/Compiler-Options-Hardening-Guide-for-C-and-C++.html)
 * \[Oshungboye\] Oshungboye, Damilola, UNK-04-22, “How to use AI to identify and fix security vulnerabilities in your codebase”, CodeRabbit, [https\://dev.to/coderabbitai/how-to-use-ai-to-identify-and-fix-security-vulnerabilities-in-your-codebase-4na2](https://dev.to/coderabbitai/how-to-use-ai-to-identify-and-fix-security-vulnerabilities-in-your-codebase-4na2)
+* \[OSS-CRS2026\] OpenSSF OSS-CRS project, 2026, “OSS-CRS”, [https\://oss-crs.openssf.org/](https://oss-crs.openssf.org/)
 * \[Ottenheimer2026-05-26\] David Ottenheimer, 2026-05-26, Mythos Grading Mythos: Got Patches Yet?, [https\://www\.flyingpenguin.com/mythos-grading-mythos-got-patches-yet/](https://www.flyingpenguin.com/mythos-grading-mythos-got-patches-yet/)
 * \[OWASP2025-AITesting\] OWASP, 2025-11-26, OWASP AI Testing Guide, [https\://owasp.org/www-project-ai-testing-guide/](https://owasp.org/www-project-ai-testing-guide/)
 * \[OWASP-Agentic2026\] OWASP GenAI Security Project, 2025-12-09, “OWASP Top 10 for Agentic Applications for 2026”, [https\://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/)
