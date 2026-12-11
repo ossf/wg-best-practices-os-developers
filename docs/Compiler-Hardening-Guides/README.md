@@ -1,30 +1,25 @@
 # Compiler Hardening Guides
 
-This is the working area for Compiler hardening best practices guide.  The [C/C++ Compiler Hardening](https://github.com/ossf/wg-best-practices-os-developers/blob/main/docs/Compiler-Hardening-Guides/Compiler-Options-Hardening-Guide-for-C-and-C%2B%2B.md) document is currently work-in-progress and in incubation state.
+The OpenSSF Best Practices Working Group maintains two guides for securing C and C++ software.
 
-## Scope and Objectives
-
-This document is a guide for compiler and linker options that contribute to delivering reliable and secure code using native (or cross) toolchains for C and C++.
-The objective of compiler options hardening is to produce application binaries (executables) with security mechanisms against potential attacks and/or misbehavior.
+* The [Compiler Options Hardening Guide for C and C++](Compiler-Options-Hardening-Guide-for-C-and-C++.md) recommends compiler and linker options for GCC and Clang toolchains that help detect problems during development and enable security protections in the resulting binaries.
+* The [Compiler Annotations for C and C++](Compiler-Annotations-for-C-and-C++.md) guide is incubating. It describes GCC and Clang attributes that give compilers more information about the code for compile-time analysis and runtime protections.
 
 ## Usage in Tools
 
-A python script is also provided (in the `compiler-options-scraper` directory) that can fetch the latest version of the OpenSSF compiler hardening guide from the internet, obtain the recommended options tables from it and convert them to a machine readable JSON for usage in tools.
+The Python [compiler options scraper](compiler-options-scraper/README.md) extracts the recommended options tables from the published Compiler Options Hardening Guide and exports them as JSON for use in tools.
 
 ## How to Contribute
 
-Contributions to the guide are always welcome, for instance:
+Check the [open issues](https://github.com/ossf/wg-best-practices-os-developers/issues) for related work or open an issue to discuss your proposal. Submit a pull request following the working group's [contribution guide](../../CONTRIBUTING.md), including the DCO sign-off.
 
-* documentation of additional, currently not yet covered, compiler options which improve the security of binaries,
-* documentation of similar/equivalent options of other (widely used) compilers which are currently not yet covered by this guide,
-* improvements of the existing text
+* For compiler and linker options, document new or equivalent options, explain the security benefit and any trade-offs, and list relevant compiler versions, targets, and prerequisites.
+* For compiler annotations, document attributes or improve coverage of existing ones. Include the supported compiler versions and a small usage example.
+* For either guide, cite relevant compiler documentation and include commands to reproduce examples where practical. Corrections to existing text, examples, and links are welcome.
 
-The group of authors meets online every other week to discuss open items and work on the document.
-The [meeting details](https://github.com/ossf/wg-best-practices-os-developers/tree/main#meeting-times) can be found in the main [README](https://github.com/ossf/wg-best-practices-os-developers/blob/main/README.md) of the Best Practices Working Group.
+See the working group's [active SIGs and initiatives](../../README.md#active-sigs-and-initiatives) for the compiler guides' meeting and discussion channels.
 
-Pull requests as always welcome!
+### Compiler Options Table Conventions
 
-### Guide Conventions
-
-* Mention versions for compilers/dependencies in the "Supported Since" column until patch version (example: 2.95.3)
-* Mention pre-requisite options in the "Description" column as the last statement, starting the statement with "Requires" keyword (example: see `-D_FORTIFY_SOURCE=3` in the recommended compiler options table)
+* Give compiler and dependency versions to patch-level precision in the "Supported Since" column, for example `2.95.3`.
+* Put prerequisite options at the end of the "Description" column in a sentence beginning with "Requires". See `-D_FORTIFY_SOURCE=3` in the recommended compiler options table for an example.
