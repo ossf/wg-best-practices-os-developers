@@ -16,6 +16,9 @@
 $for(author-meta)$
   <meta name="author" content="$author-meta$" />
 $endfor$
+$if(date)$
+  <meta name="dcterms.modified" content="$date$" />
+$endif$
 $if(description-meta)$
   <meta name="description" content="$description-meta$" />
 $endif$
@@ -31,6 +34,9 @@ $endfor$
 $for(author)$
 <p class="author">$author$</p>
 $endfor$
+$if(date)$
+<p class="date"><time datetime="$date$">$date$</time></p>
+$endif$
 $if(abstract)$
 <div class="abstract">
 <div class="abstract-title">$abstract-title$</div>
