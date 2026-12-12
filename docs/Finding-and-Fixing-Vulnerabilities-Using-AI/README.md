@@ -135,6 +135,11 @@ When you're ready (`Finding.md` updated and cleaned), generate the
 site's HTML, `Finding.pdf`, and `Finding.epub` by running `gen-html` in
 this directory. Note that `gen-html` is misnomer, it generates more than HTML.
 
+All three formats show the same UTC date and time on their title page and
+in their metadata. `gen-html` uses `SOURCE_DATE_EPOCH` if set, or the last
+Git commit that changed `Finding.md`. If neither is available, it uses the
+time when the script starts.
+
 The EPUB is for e-book readers (such as Apple Books, Google Play Books,
 Kobo, Send to Kindle, Thorium, Calibre, and Foliate), which reflow it
 for any screen size. Its images keep their alt text. pandoc makes it directly;
