@@ -33,6 +33,7 @@ info =
     {
       present: String.raw`\(`,
       text: "Parentheses are not necessary or clarifying in this regex. Prefer simpler regex expressions.",
+      text_ja: "ここでは小カッコは必要ありません。より単純でわかりやすい正規表現にしましょう。",
       examples: [
         [ "(cat)" ],
       ],
@@ -104,6 +105,7 @@ info =
       present: String.raw`\(`,
       index: 1,
       text: "Parentheses are not necessary or clarifying in this regex. Prefer simpler regex expressions.",
+      text_ja: "ここでは小カッコは必要ありません。より単純でわかりやすい正規表現にしましょう。",
       examples: [
         [ null, "(A+B+)" ],
       ],
