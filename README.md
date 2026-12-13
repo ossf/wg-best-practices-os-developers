@@ -139,7 +139,7 @@ Contributions to all initiatives of the Working Group are highly welcome. Please
 We are _delighted_ that some are willing to help us translate materials to other languages. Please ensure all pull requests that add or modify translations are labeled with its language.
 Such pull requests (PRs) must be first reviewed and approved by a trusted translator.
 
-See [translations](docs/translations) for specific details.
+See [translations](docs/translations.md) for specific details.
 
 ## Meeting Notes
 
