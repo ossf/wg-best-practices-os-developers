@@ -110,7 +110,7 @@ The Education SIG provides industry standard secure software development trainin
   - The [presentation from LFD125](https://docs.google.com/presentation/d/19lolYrumwUa7qHV65OW0IJ-oTpLV0l2KqEVGzjf0FSI/edit) is available if you want to propose changes or reuse it for special purposes (CC-BY-4.0)
 - [Understanding the EU Cyber Resilience Act (CRA) (LFEL1001)](https://training.linuxfoundation.org/express-learning/understanding-the-eu-cyber-resilience-act-cra-lfel1001). Developed with the OpenSSF Global Cyber Policy WG.
   - The [presentation from LFEL1001](https://docs.google.com/presentation/d/1j3OlNz2k5rk9KRD8ZZz8xvsM_hyxqOioK4UUkJTWee8/edit) is available if you want to propose changes or reuse it for special purposes (CC-BY-4.0)
-- [Secure AI/ML-Driven Software Development (LFEL1012)](https://training.linuxfoundation.org/express-learning/secure-ai-ml-driven-software-development-lfel1012), to be released 2025-10-16. Developed with the OpenSSF AI/ML WG.
+- [Secure AI/ML-Driven Software Development (LFEL1012)](https://training.linuxfoundation.org/express-learning/secure-ai-ml-driven-software-development-lfel1012). Developed with the OpenSSF AI/ML WG.
   - The [presentation from LFEL1012](https://docs.google.com/presentation/d/1SONjRe6mdtqNuUqVE9s5kLC6tUwtuw-XTAG23MjXIFI/edit) is available if you want to propose changes or reuse it for special purposes (CC-BY-4.0)
 
 ### Related resources
@@ -139,7 +139,7 @@ Contributions to all initiatives of the Working Group are highly welcome. Please
 We are _delighted_ that some are willing to help us translate materials to other languages. Please ensure all pull requests that add or modify translations are labeled with its language.
 Such pull requests (PRs) must be first reviewed and approved by a trusted translator.
 
-See [translations](docs/translations) for specific details.
+See [translations](docs/translations.md) for specific details.
 
 ## Meeting Notes
 

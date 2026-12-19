@@ -20,7 +20,7 @@ Contributions to the guide are always welcome, for instance:
 * improvements of the existing text
 
 The group of authors meets online every other week to discuss open items and work on the document.
-The [meeting details](https://github.com/ossf/wg-best-practices-os-developers/tree/main#meeting-times) can be found in the main [README](https://github.com/ossf/wg-best-practices-os-developers/blob/main/README.md) of the Best Practices Working Group.
+The [meeting details](https://github.com/ossf/wg-best-practices-os-developers/tree/main#active-sigs-and-initiatives) can be found in the main [README](https://github.com/ossf/wg-best-practices-os-developers/blob/main/README.md) of the Best Practices Working Group.
 
 Pull requests as always welcome!
 
