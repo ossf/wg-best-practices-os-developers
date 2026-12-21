@@ -87,7 +87,7 @@ Longer reference documents on implementing specific secure techniques
 - [Existing Guidelines for Developing and Distributing Secure Software](https://github.com/ossf/wg-best-practices-os-developers/blob/main/docs/Existing%20Guidelines%20for%20Developing%20and%20Distributing%20Secure%20Software.md)
 - [npm Best Practices Guide](https://github.com/ossf/package-manager-best-practices/blob/main/published/npm.md)
 - [Package Manager Best Practices (archived)](https://github.com/ossf/package-manager-best-practices)
-- [Secure Coding Guide for Python](https://github.com/ossf/wg-best-practices-os-developers/tree/main/docs/Secure-Coding-Guide-for-Python)
+- [Secure Coding Guide for Python](https://github.com/ossf/python-secure-coding-guide/tree/main)
 - [Security Focused Guide for AI Code Assistant Instructions](https://best.openssf.org/Security-Focused-Guide-for-AI-Code-Assistant-Instructions)
 - [Simplifying Software Component Updates](https://best.openssf.org/Simplifying-Software-Component-Updates)
 - [Source Code Management Platform Configuration Best Practices](docs/SCM-BestPractices/README.md)
