@@ -41,15 +41,30 @@ There are two different steps, scanning and enforcement:
 
 ### Enabling Secret Scanning
 
-[The GitHub documentation describes how to enable secret scanning](https://docs.github.com/en/code-security/secret-scanning/configuring-secret-scanning-for-your-repositories).
+[The GitHub documentation describes how to enable secret scanning](https://docs.github.com/en/code-security/how-tos/secure-your-secrets/detect-secret-leaks/enable-secret-scanning).
+For an overview, see [Secret scanning](https://docs.github.com/en/code-security/concepts/secret-security/secret-scanning).
+
+Secret scanning is free for public repositories, but whether it is
+already on depends on the repository.
+[Since March 11, 2024](https://github.blog/changelog/2024-03-11-secret-scanning-and-push-protection-are-enabled-by-default-on-new-public-repositories/),
+secret scanning and push protection are enabled by default on new
+public repositories owned by personal accounts.
+That default did not change existing public repositories or new public
+repositories owned by organizations, so check the setting on those.
+Organization-owned private and internal repositories can use secret
+scanning when GitHub Secret Protection is enabled.
+If secret scanning is off for a repository, enable it with these steps.
 
 In short, to enable GitHub secret scanning on a repository:
 
-1. Make sure you have admin permissions
-2. Go to the repo's settings page
-3. Enter "Security" section of the sidebar, click "Code security and analysis".
-4. Click "Enable for secret scanning"
-5. Click "Save changes"
+1. Make sure you have admin permissions.
+2. Go to the repository's Settings page.
+3. In the "Security and quality" section of the sidebar, click "Advanced Security".
+4. To the right of "Secret Protection", click "Enable".
+5. Review the impact, then click "Enable Secret Protection".
+
+After enabling it, open the repository's "Security and quality" tab
+and confirm that secret scanning alerts are available.
 
 You may also choose to enable other secret scanning tools.
 For example, those with access to the Linux Foundation's LFX tools should
@@ -63,12 +78,16 @@ When this is enabled, secret scanning "blocks contributors
 from pushing secrets to a repository and generates an alert
 whenever a contributor bypasses the block."
 
-[The GitHub documentation describes how to enable push protection with secret scanning](https://docs.github.com/en/code-security/secret-scanning/push-protection-for-repositories-and-organizations).
+[The GitHub documentation describes how to enable push protection with secret scanning](https://docs.github.com/en/code-security/how-tos/secure-your-secrets/prevent-future-leaks/enable-push-protection).
+
+Push protection for a repository is disabled by default. The exception
+is new public repositories owned by personal accounts, which have had
+push protection enabled by default since March 11, 2024.
 
 In short, to enforce GitHub secret scanning on a repository:
 
-1. Make sure you have admin permissions
-2. Go to the repo's settings page
-3. Enter "Security" section of the sidebar, click "Code security and analysis".
-4. Under "Code security and analysis", find "GitHub Advanced Security."
-5. Under "Secret scanning", under "Push protection", click "Enable".
+1. Make sure you have admin permissions.
+2. Go to the repository's Settings page.
+3. In the "Security and quality" section of the sidebar, click "Advanced Security".
+4. If Secret Protection is not already enabled, to the right of "Secret Protection", click "Enable".
+5. In the "Secret Protection" section, to the right of "Push protection", click "Enable".
