@@ -44,10 +44,16 @@ There are two different steps, scanning and enforcement:
 [The GitHub documentation describes how to enable secret scanning](https://docs.github.com/en/code-security/how-tos/secure-your-secrets/detect-secret-leaks/enable-secret-scanning).
 For an overview, see [Secret scanning](https://docs.github.com/en/code-security/concepts/secret-security/secret-scanning).
 
-Secret scanning runs automatically for free on public repositories.
-Organization-owned private and internal repositories can use it when
-GitHub Secret Protection is enabled. If secret scanning was turned off
-for a repository, enable it again with these steps.
+Secret scanning is free for public repositories, but whether it is
+already on depends on the repository.
+[Since March 11, 2024](https://github.blog/changelog/2024-03-11-secret-scanning-and-push-protection-are-enabled-by-default-on-new-public-repositories/),
+secret scanning and push protection are enabled by default on new
+public repositories owned by personal accounts.
+That default did not change existing public repositories or new public
+repositories owned by organizations, so check the setting on those.
+Organization-owned private and internal repositories can use secret
+scanning when GitHub Secret Protection is enabled.
+If secret scanning is off for a repository, enable it with these steps.
 
 In short, to enable GitHub secret scanning on a repository:
 
@@ -74,8 +80,9 @@ whenever a contributor bypasses the block."
 
 [The GitHub documentation describes how to enable push protection with secret scanning](https://docs.github.com/en/code-security/how-tos/secure-your-secrets/prevent-future-leaks/enable-push-protection).
 
-Push protection for a repository is disabled by default, including on
-public repositories.
+Push protection for a repository is disabled by default. The exception
+is new public repositories owned by personal accounts, which have had
+push protection enabled by default since March 11, 2024.
 
 In short, to enforce GitHub secret scanning on a repository:
 
