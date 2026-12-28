@@ -1,0 +1,39 @@
+name: Markdown links
+
+on:
+  pull_request:
+    paths:
+      - '**/*.md'
+      - '.github/workflows/links.yml'
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Install lychee 0.25.0
+        working-directory: ${{ runner.temp }}
+        run: |
+          archive=lychee-x86_64-unknown-linux-gnu.tar.gz
+          curl -fsSL "https://github.com/lycheeverse/lychee/releases/download/lychee-v0.25.0/$archive" -o "$archive"
+          echo "740b9737c542a8fb3f78e1c56542b72963b510c7183c2af15730d6f050d6481f  $archive" | sha256sum --check
+          tar -xzf "$archive" --strip-components=1 lychee-x86_64-unknown-linux-gnu/lychee
+      - name: Check changed Markdown on PRs and all Markdown on scheduled or manual runs
+        shell: bash
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            # Compare the synthetic merge commit with its base parent.
+            git diff --name-only -z --diff-filter=ACMR HEAD^1 HEAD -- '*.md'
+          else
+            git ls-files -z -- '*.md'
+          fi | xargs -0 -r "$RUNNER_TEMP/lychee" --no-progress --root-dir "$GITHUB_WORKSPACE" --exclude-all-private --max-retries 2 --
